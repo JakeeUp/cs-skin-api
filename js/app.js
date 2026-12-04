@@ -127,6 +127,7 @@ function wearBadge(wear) {
 function skinCard(skin) {
     const wear = getWear(skin.name);
     const baseName = getBaseName(skin.name);
+    const [weapon, finish] = baseName.split(' | ');
     const color = rarityColor(skin.rarity);
     const st = skin.skinstrack;
     const source = skin.priceSource || 'Steam';
@@ -146,7 +147,9 @@ function skinCard(skin) {
                 wearBadge(wear),
                 h('span', { class: 'skin-listings-badge' }, source === 'Steam'
                     ? `${skin.listings} listings` : `Liquidity ${clampPct(st?.liquidity)}/100`)),
-            h('span', { class: 'skin-name blk' }, baseName),
+            h('span', { class: 'skin-name blk' },
+                h('span', { class: 'skin-weapon blk' }, weapon),
+                h('span', { class: 'skin-finish blk' }, finish || weapon)),
             h('span', { class: 'skin-price-row' },
                 h('span', { class: 'skin-price' }, formatMoney(skin.cents)),
                 h('span', { class: 'btn-buy' }, 'Details ↗')),
@@ -279,8 +282,8 @@ function renderFeatured(rawSkin) {
         'aria-label': `${skin.name}, ${formatMoney(skin.cents)}. Open details`,
     },
         h('span', { class: 'feature-top' },
-            h('span', {}, 'In the spotlight'),
-            h('span', { class: 'feature-tag' }, state.demoMode ? 'Sample pick' : 'SkinsTrack pick')),
+            h('span', {}, 'From the collector’s shelf'),
+            h('span', { class: 'feature-tag' }, state.demoMode ? 'Sample item / 001' : 'SkinsTrack / 001')),
         h('span', { class: 'feature-art' },
             h('span', { class: 'feature-word', 'aria-hidden': 'true' }, finish || weapon),
             skin.iconUrl ? h('img', { src: skin.iconUrl, alt: '', fetchpriority: 'high' }) : icon('crosshair', 80)),
@@ -291,7 +294,7 @@ function renderFeatured(rawSkin) {
             h('span', { class: 'feature-price' },
                 h('small', {}, `${state.demoMode ? 'Sample ' : ''}${skin.priceSource} price`),
                 h('strong', {}, formatMoney(skin.cents)),
-                h('span', {}, 'View skin details ↗'))));
+                h('span', {}, 'Inspect this skin ↗'))));
     button.addEventListener('click', () => openDetail(skin, button));
     container.replaceChildren(button);
 }

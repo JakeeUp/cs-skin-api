@@ -20,20 +20,20 @@
 
 SkinAPI is a C++17 REST API for CS2 skin prices. It pulls live data from the Steam Community Market and [SkinsTrack](https://skinstrack.com), then serves it back as JSON. You can look up trending skins, search, compare prices, spend a budget, or build a full loadout.
 
-The frontend is a dark, product-led market workspace: large skin artwork, restrained mint accents, clear price sources, and one-click weapon discovery. Market search, price comparisons, budget optimization, and loadout planning share the same responsive card system.
+The frontend is an equipment catalog rather than a promotional landing page: warm paper surfaces, graphite chrome, signal-orange actions, a custom sight-mark wordmark, and compact cards that separate weapon, finish, exterior, and price. Market search, price comparisons, budget optimization, and loadout planning share the same responsive system.
 
 **The hosted preview uses sample prices, not live quotes.** Run the C++ backend for current Steam results and cached SkinsTrack data. SkinAPI does not execute trades or hold user funds. Steam wallet prices and external-market prices are not directly interchangeable; check fees and availability at the source.
 
-![Discover page with a featured skin and popular picks](assets/screenshots/home.png)
+![The skin index with a collector spotlight, workbench, and market watch](assets/screenshots/home.png)
 
 ---
 
 ## Features
 
-### Discover
+### The Skin Index
 The spotlight features a premium skin with its price source and wear. Browse popular skins ranked by SkinsTrack liquidity, jump straight into a weapon search, or explore premium picks from $100. Discovery reads the cached snapshot without spending extra provider calls.
 
-<p align="center"><img src="assets/screenshots/mobile.png" alt="Discover page on a phone" width="300"></p>
+<p align="center"><img src="assets/screenshots/mobile.png" alt="Skin index on a phone" width="300"></p>
 
 ### Market Search
 Search by weapon name and get live Steam Market results. You can filter by price, wear (FN/MW/FT/WW/BS) and StatTrak, and switch between grid and list views.
