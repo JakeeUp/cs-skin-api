@@ -79,8 +79,10 @@ export function normalizeSkin(raw) {
     };
 }
 
-export function filterSkins(skins, { wears = [], stattrakOnly = false } = {}) {
+export function filterSkins(skins, { wears = [], stattrakOnly = false, min = '', max = '' } = {}) {
     return skins.filter(s =>
+        (min === '' || s.cents >= Math.round(Number(min) * 100)) &&
+        (max === '' || s.cents <= Math.round(Number(max) * 100)) &&
         (wears.length === 0 || wears.includes(getWear(s.name))) &&
         (!stattrakOnly || isStatTrak(s.name)));
 }

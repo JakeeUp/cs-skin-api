@@ -10,7 +10,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 [![CI](https://github.com/JakeeUp/cs-skin-api/actions/workflows/ci.yml/badge.svg)](https://github.com/JakeeUp/cs-skin-api/actions/workflows/ci.yml)
 
-[Live Demo](https://jakeeup.github.io/cs-skin-api/) · [Getting Started](#getting-started) · [API Reference](#api-reference)
+[Interactive Preview](https://jakeeup.github.io/cs-skin-api/) · [Getting Started](#getting-started) · [API Reference](#api-reference)
 
 </div>
 
@@ -20,20 +20,20 @@
 
 SkinAPI is a C++17 REST API for CS2 skin prices. It pulls live data from the Steam Community Market and [SkinsTrack](https://skinstrack.com), then serves it back as JSON. You can look up trending skins, search, compare prices, spend a budget, or build a full loadout.
 
-The frontend is a storefront for **SkinAPI Corp**, a fake company that looks like it shouldn't exist. Think safety-yellow ticker tape, condensed headlines and raw monospace. The jokes stay on the Home page, though. Market, Budget and Loadout are straight tools with real prices and real Steam links.
+The frontend is a dark, product-led market workspace: large skin artwork, restrained mint accents, clear price sources, and one-click weapon discovery. Market search, price comparisons, budget optimization, and loadout planning share the same responsive card system.
 
-![Home page: trending skins tape under the nav](assets/screenshots/home.png)
+**The hosted preview uses sample prices, not live quotes.** Run the C++ backend for current Steam results and cached SkinsTrack data. SkinAPI does not execute trades or hold user funds. Steam wallet prices and external-market prices are not directly interchangeable; check fees and availability at the source.
+
+![Discover page with a featured skin and popular picks](assets/screenshots/home.png)
 
 ---
 
 ## Features
 
-### Home: Trending Skins
-The landing page has a scrolling row of the most liquid skins on the market and a grid of premium picks over $100. Both read from the cached SkinsTrack snapshot, so they don't cost any API calls. The row stops when you hover or focus it. If you've asked for reduced motion, it's just a still row you can swipe.
+### Discover
+The spotlight features a premium skin with its price source and wear. Browse popular skins ranked by SkinsTrack liquidity, jump straight into a weapon search, or explore premium picks from $100. Discovery reads the cached snapshot without spending extra provider calls.
 
-Home is also where the SkinAPI Corp bits live. There's a "BUY EVERY SKIN" checkout that loops forever (no input fields, collects nothing), a countdown to a pointless event sitting next to a real one for the next price refresh, a "Deal of the 10 Minutes" with a real price, and a few easter eggs.
-
-<p align="center"><img src="assets/screenshots/mobile.png" alt="Home page on a phone" width="300"></p>
+<p align="center"><img src="assets/screenshots/mobile.png" alt="Discover page on a phone" width="300"></p>
 
 ### Market Search
 Search by weapon name and get live Steam Market results. You can filter by price, wear (FN/MW/FT/WW/BS) and StatTrak, and switch between grid and list views.
@@ -47,12 +47,12 @@ Every card puts the Steam price next to the SkinsTrack price, with a liquidity m
 ### Budget Optimizer
 Give it a dollar amount and a weapon. It grabs the skins on offer and runs a **0/1 knapsack** to find the mix that gets you the most value without going over. Budgets up to $500 use dynamic programming. Anything bigger falls back to a greedy pass, which is close enough and a lot faster.
 
-![Budget optimizer spending exactly $50.00 across 15 AWP skins](assets/screenshots/budget.png)
+![Budget optimizer with a $100 AK-47 budget](assets/screenshots/budget.png)
 
 ### Loadout Builder
 Pick T or CT, then set separate budgets for weapons, knife and gloves. Picks are interleaved **round-robin** across weapon types. So you won't ask for a loadout and get five AK-47s back.
 
-![Loadout builder for T side](assets/screenshots/loadout.png)
+![Loadout builder with separate slot budgets](assets/screenshots/loadout.png)
 
 ---
 
@@ -473,7 +473,18 @@ ctest --test-dir build --output-on-failure
 
 Frontend tests:
 ```bash
-node --test tests/frontend/
+node --test "tests/frontend/*.test.mjs"
 ```
 
 CI runs both on every push and PR to `main` and `dev`. The details are in `.github/workflows/ci.yml`.
+
+### Browser smoke check
+
+With the frontend served locally, open it in `playwright-cli`, then run the checked-in self-check:
+
+```powershell
+npx --yes --package @playwright/cli playwright-cli open http://127.0.0.1:5500
+npx --yes --package @playwright/cli playwright-cli run-code --filename scripts/check-ui.js
+```
+
+The check uses mocked provider responses and sample data, not paid API calls. It covers discovery, modal focus, search, price filtering/reset, invalid budgets, loadouts, live-response price attribution, reduced motion, and all four screens at widths from 320px to 1920px. Run from the repository root. This is a local check, separate from CI.

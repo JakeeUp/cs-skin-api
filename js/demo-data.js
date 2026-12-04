@@ -50,9 +50,6 @@ export const DEMO_SKINS = {
     ],
 };
 
-// Fallback skins when a weapon isn't in the demo set
-const DEMO_DEFAULT = DEMO_SKINS['AK-47'];
-
 export function getDemoSkins(weapon) {
-    return DEMO_SKINS[weapon] || DEMO_DEFAULT;
+    return DEMO_SKINS[weapon] || [];
 }
