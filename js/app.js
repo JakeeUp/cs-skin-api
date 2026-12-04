@@ -77,8 +77,9 @@ function setMessage(container, text, cls = 'msg-error') {
 function enterDemoMode() {
     if (state.demoMode) return;
     state.demoMode = true;
-    document.body.prepend(h('div', { id: 'demoBanner' },
-        'DEMO MODE — Viewing sample data. Run the C++ backend locally for live Steam Market results.'));
+    document.body.prepend(h('div', { id: 'demoBanner', role: 'status' },
+        h('strong', {}, 'Preview mode'),
+        'Sample prices, not live quotes. Connect the C++ backend for current market data.'));
 }
 
 /** Run an API call; on network failure switch to demo mode and return null. */
@@ -102,6 +103,10 @@ function showPage(id) {
         if (current) l.setAttribute('aria-current', 'page');
         else l.removeAttribute('aria-current');
     });
+    const heading = $('page-' + id).querySelector('h1');
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    scrollTo(0, 0);
 }
 
 function setView(mode) {
@@ -124,7 +129,8 @@ function skinCard(skin) {
     const baseName = getBaseName(skin.name);
     const color = rarityColor(skin.rarity);
     const st = skin.skinstrack;
-    const pct = st ? discountPct(skin.cents, st.price_cents) : null;
+    const source = skin.priceSource || 'Steam';
+    const pct = st && source === 'Steam' ? discountPct(skin.cents, st.price_cents) : null;
     const card = h('button', {
         type: 'button', class: 'skin-card', style: color && `--rarity:${color}`,
         'aria-label': `${skin.name}, ${formatMoney(skin.cents)}. Open details`,
@@ -138,12 +144,14 @@ function skinCard(skin) {
         h('span', { class: 'skin-body blk' },
             h('span', { class: 'skin-wear-row' },
                 wearBadge(wear),
-                h('span', { class: 'skin-listings-badge' }, `${skin.listings} listings`)),
+                h('span', { class: 'skin-listings-badge' }, source === 'Steam'
+                    ? `${skin.listings} listings` : `Liquidity ${clampPct(st?.liquidity)}/100`)),
             h('span', { class: 'skin-name blk' }, baseName),
             h('span', { class: 'skin-price-row' },
                 h('span', { class: 'skin-price' }, formatMoney(skin.cents)),
-                h('span', { class: 'btn-buy' }, 'Details →')),
-            st && h('span', { class: 'skin-price-row alt' },
+                h('span', { class: 'btn-buy' }, 'Details ↗')),
+            h('span', { class: 'price-source blk' }, `${source} price`),
+            st && source === 'Steam' && h('span', { class: 'skin-price-row alt' },
                 h('span', { class: 'skin-price-alt' }, `SkinsTrack ${formatMoney(st.price_cents)}`),
                 liquidityMeter(st.liquidity)),
         ));
@@ -175,14 +183,17 @@ function statRow(label, value) {
 function openDetail(skin, opener) {
     const dlg = $('skinModal');
     const st = skin.skinstrack;
-    const pct = st ? discountPct(skin.cents, st.price_cents) : null;
+    const source = skin.priceSource || 'Steam';
+    const pct = st && source === 'Steam' ? discountPct(skin.cents, st.price_cents) : null;
     const color = rarityColor(skin.rarity);
     dlg.style.setProperty('--rarity', color || 'var(--border-strong)');
 
     const steam = h('section', { class: 'cmp-col', 'aria-labelledby': 'cmpSteam' },
         h('h3', { id: 'cmpSteam' }, 'Steam Market'),
-        h('p', { class: 'cmp-price' }, formatMoney(skin.cents)),
-        h('dl', {}, statRow('Listings', String(skin.listings))));
+        source === 'Steam'
+            ? [h('p', { class: 'cmp-price' }, formatMoney(skin.cents)),
+               h('dl', {}, statRow('Listings', String(skin.listings)))]
+            : h('p', { class: 'cmp-none' }, 'Open the Steam listing for its current price.'));
     const track = h('section', { class: 'cmp-col', 'aria-labelledby': 'cmpTrack' },
         h('h3', { id: 'cmpTrack' }, 'SkinsTrack'),
         st ? [
@@ -206,6 +217,9 @@ function openDetail(skin, opener) {
                     skin.rarity && h('span', { class: 'rarity-tag' }, skin.rarity),
                     pct != null && pct !== 0 && discountBadge(pct)))),
         h('div', { class: 'cmp' }, steam, track),
+        h('p', { class: 'field-hint' }, state.demoMode
+            ? 'Sample data only. Prices and availability are not current.'
+            : 'Steam wallet and external-market prices differ. Check fees and availability before buying.'),
         skin.marketUrl && h('a', {
             class: 'btn-optimize modal-link', href: skin.marketUrl, target: '_blank', rel: 'noopener noreferrer',
         }, 'Open on Steam Market ↗')));
@@ -252,90 +266,43 @@ function renderSkins(rawSkins, container) {
     container.replaceChildren(...rawSkins.map(s => skinCard(normalizeSkin(s))));
 }
 
-// ─── Home: trending ticker + premium picks ─────────────────
+// ─── Discover: one renderer and honest price sources ───────
 
-// Stark product tile: image, name, oversized price, and a small catalogue number.
-function premiumTile(skin, n) {
-    const tile = h('button', {
-        type: 'button', class: 'prem-tile',
+function renderFeatured(rawSkin) {
+    const container = $('featuredSkin');
+    if (!rawSkin) return setMessage(container, 'Featured skins will appear when market data is available.');
+    const skin = normalizeSkin(rawSkin);
+    skin.priceSource = state.demoMode ? 'Steam' : 'SkinsTrack';
+    const [weapon, finish] = getBaseName(skin.name).split(' | ');
+    const button = h('button', {
+        type: 'button', class: 'feature-button',
         'aria-label': `${skin.name}, ${formatMoney(skin.cents)}. Open details`,
     },
-        h('span', { class: 'prem-no' }, `NO. ${String(n).padStart(3, '0')}`),
-        skin.iconUrl ? h('img', { src: skin.iconUrl, alt: '', loading: 'lazy' }) : h('span', { class: 'prem-img-empty' }),
-        h('span', { class: 'prem-name' }, getBaseName(skin.name)),
-        h('span', { class: 'prem-price' }, formatMoney(skin.cents)));
-    tile.addEventListener('click', () => openDetail(skin, tile));
-    return tile;
+        h('span', { class: 'feature-top' },
+            h('span', {}, 'In the spotlight'),
+            h('span', { class: 'feature-tag' }, state.demoMode ? 'Sample pick' : 'SkinsTrack pick')),
+        h('span', { class: 'feature-art' },
+            h('span', { class: 'feature-word', 'aria-hidden': 'true' }, finish || weapon),
+            skin.iconUrl ? h('img', { src: skin.iconUrl, alt: '', fetchpriority: 'high' }) : icon('crosshair', 80)),
+        h('span', { class: 'feature-info' },
+            h('span', {}, h('span', { class: 'feature-weapon' }, weapon),
+                h('span', { class: 'feature-name' }, finish || weapon),
+                h('span', { class: 'feature-wear' }, getWear(skin.name))),
+            h('span', { class: 'feature-price' },
+                h('small', {}, `${state.demoMode ? 'Sample ' : ''}${skin.priceSource} price`),
+                h('strong', {}, formatMoney(skin.cents)),
+                h('span', {}, 'View skin details ↗'))));
+    button.addEventListener('click', () => openDetail(skin, button));
+    container.replaceChildren(button);
 }
 
-function renderPremium(rawSkins, container) {
-    if (!rawSkins || rawSkins.length === 0) return setMessage(container, 'No skins found.');
-    container.replaceChildren(...rawSkins.map((s, i) => premiumTile(normalizeSkin(s), i + 1)));
-}
-
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-
-// "★ Karambit | Fade" -> weapon line above the finish name.
-function trendName(base) {
-    const [weapon, finish] = base.split(' | ');
-    return h('span', { class: 'trend-name' },
-        finish ? h('span', { class: 'trend-weapon' }, weapon) : null,
-        finish ?? weapon);
-}
-
-function trendTile(skin, clone) {
-    const color = rarityColor(skin.rarity);
-    const st = skin.skinstrack;
-    const tile = h('button', {
-        type: 'button', class: 'trend-tile', style: color && `--rarity:${color}`,
-        tabindex: clone ? '-1' : false,
-        'aria-label': clone ? false : `${skin.name}, ${formatMoney(skin.cents)}. Open details`,
-    },
-        skin.iconUrl ? h('img', { src: skin.iconUrl, alt: '', loading: 'lazy', width: '128', height: '96' })
-                     : h('span', { class: 'trend-img-empty' }),
-        trendName(getBaseName(skin.name)),
-        h('span', { class: 'trend-meta' },
-            wearBadge(getWear(skin.name)),
-            h('span', { class: 'trend-price' }, formatMoney(skin.cents))),
-        st && h('span', { class: 'trend-liq' }, `Liquidity ${clampPct(st.liquidity)}`));
-    if (!clone) tile.addEventListener('click', () => openDetail(skin, tile));
-    return tile;
-}
-
-// The track holds the list twice so translating it by -50% loops seamlessly.
-// The copy is hidden from assistive tech and the tab order.
-function renderTicker(rawSkins) {
-    const ticker = $('trendTicker');
-    const track = $('trendTrack');
-    const skins = rawSkins.map(normalizeSkin);
-    if (skins.length === 0) { ticker.hidden = true; return; }
-
-    const items = skins.map(s => h('li', {}, trendTile(s, false)));
-    if (!reducedMotion.matches) {
-        items.push(...skins.map(s => h('li', { 'aria-hidden': 'true' }, trendTile(s, true))));
-        track.style.setProperty('--ticker-duration', `${skins.length * 3.5}s`);
-    }
-    track.replaceChildren(...items);
-    ticker.classList.toggle('is-static', reducedMotion.matches);
-    ticker.hidden = false;
-}
-
-// Drudge/Craigslist-style dense link list of the same trending skins.
-function renderMoving(rawSkins) {
-    const sec = $('whatsMoving');
-    const rows = rawSkins.map(normalizeSkin).filter(sk => sk.marketUrl);
-    sec.hidden = rows.length === 0;
-    $('movingList').replaceChildren(...rows.map(sk => h('li', {},
-        h('a', { href: sk.marketUrl, target: '_blank', rel: 'noopener noreferrer' }, sk.name),
-        ` — ${formatMoney(sk.cents)}`,
-        sk.skinstrack && ` — LIQ ${clampPct(sk.skinstrack.liquidity)}`)));
-}
-
-// A nonessential loop must stop while it can't be seen.
-function pauseTickerOffscreen() {
-    const ticker = $('trendTicker');
-    new IntersectionObserver(([entry]) => ticker.classList.toggle('is-paused', !entry.isIntersecting))
-        .observe(ticker);
+function renderDiscovery(rawSkins, container) {
+    if (!rawSkins?.length) return setMessage(container, 'No skins found.');
+    container.replaceChildren(...rawSkins.map(raw => {
+        const skin = normalizeSkin(raw);
+        skin.priceSource = state.demoMode ? 'Steam' : 'SkinsTrack';
+        return skinCard(skin);
+    }));
 }
 
 function demoTrending() {
@@ -343,29 +310,32 @@ function demoTrending() {
     const byLiquidity = [...all].sort((a, b) => (b.skinstrack?.liquidity ?? 0) - (a.skinstrack?.liquidity ?? 0));
     const cents = s => normalizeSkin(s).cents;
     const premium = all.filter(s => cents(s) >= 10000).sort((a, b) => cents(b) - cents(a));
-    return { trending: byLiquidity.slice(0, 16), premium: premium.slice(0, 8) };
+    return { trending: byLiquidity.slice(0, 8), premium: premium.slice(0, 8) };
 }
 
 async function loadHome() {
     const grid = $('premiumGrid');
+    const trending = $('trendingGrid');
     setLoading(grid, 4);
+    setLoading(trending, 4);
     if (state.demoMode) {
         const demo = demoTrending();
-        renderTicker(demo.trending);
-        renderMoving(demo.trending);
-        return renderPremium(demo.premium, grid);
+        renderFeatured(demo.premium[0] || demo.trending[0]);
+        renderDiscovery(demo.trending, trending);
+        return renderDiscovery(demo.premium, grid);
     }
     try {
-        const [hot, premium] = await Promise.all([api.trending(20, 1), api.trending(8, 100)]);
-        renderTicker(hot.items);
-        renderMoving(hot.items);
-        renderPremium(premium.items, grid);
+        const [hot, premium] = await Promise.all([api.trending(8, 1), api.trending(8, 100)]);
+        renderFeatured(premium.items[0] || hot.items[0]);
+        renderDiscovery(hot.items, trending);
+        renderDiscovery(premium.items, grid);
     } catch (e) {
-        $('trendTicker').hidden = true;
-        $('whatsMoving').hidden = true;
-        setMessage(grid, e instanceof api.ApiError
-            ? 'Trending prices load once SkinsTrack data is available. Add SKINSTRACK_API_KEY to .env and restart the API.'
-            : 'Could not reach the API. Start it with scripts/dev.bat, then reload.');
+        renderFeatured(null);
+        const message = e instanceof api.ApiError
+            ? 'Market discovery is unavailable. You can still search Steam from the Market tab.'
+            : 'Could not reach the API. Reload to reconnect or explore the sample market.';
+        setMessage(trending, message);
+        setMessage(grid, message);
     }
 }
 
@@ -373,6 +343,8 @@ async function loadHome() {
 
 function currentFilters() {
     return {
+        min: $('minPrice').value,
+        max: $('maxPrice').value,
         wears: [...document.querySelectorAll('.wear-chip input:checked')].map(c => c.value),
         stattrakOnly: $('stattrakOnly').checked,
     };
@@ -400,11 +372,16 @@ async function searchSkins() {
     const grid = $('searchResults');
 
     if (!q) return setMessage(grid, 'Please select a weapon first.');
+    if (!$('minPrice').checkValidity() || !$('maxPrice').checkValidity() ||
+        (min !== '' && max !== '' && Number(min) > Number(max))) {
+        return setMessage(grid, 'Enter a valid price range from $0 to $10,000.');
+    }
 
     setLoading(grid);
     $('resultsCount').textContent = '';
 
-    const data = await tryApi(() => api.search(q, min, max), msg => setMessage(grid, msg));
+    const data = state.demoMode ? null
+        : await tryApi(() => api.search(q, min, max), msg => setMessage(grid, msg));
     if (data === undefined) return;
     if (data === null) {
         state.skins = getDemoSkins(q);
@@ -450,18 +427,22 @@ async function optimizeBudget() {
     const budget = parseFloat($('budgetInput').value);
     const query = $('budgetWeapon').value;
     const results = $('budgetResults');
-
-    if (!budget || !query) return setMessage(results, 'Please enter a budget and select a weapon.');
-
-    setLoading(results, 4);
     $('budgetSummary').replaceChildren();
 
-    const data = await tryApi(() => api.optimizeBudget(budget, query), msg => setMessage(results, msg));
+    if (!Number.isFinite(budget) || budget <= 0 || !$('budgetInput').checkValidity() || !query) {
+        return setMessage(results, 'Enter a budget above $0 and up to $10,000, and select a weapon.');
+    }
+
+    setLoading(results, 4);
+
+    const data = state.demoMode ? null
+        : await tryApi(() => api.optimizeBudget(budget, query), msg => setMessage(results, msg));
     if (data === undefined) return;
 
     if (data === null) {
         const d = demoOptimize(budget, query);
         renderSummary({ budget, spent: d.spent, remaining: budget - d.spent, selected: d.selected.length, found: d.found });
+        if (!d.selected.length) return setMessage(results, 'No sample skins fit this budget. Try a higher limit.');
         results.replaceChildren(...d.selected.map(skinCard));
         return;
     }
@@ -508,12 +489,16 @@ const SLOT_LABELS = {
     CT: { primary: 'Primary — M4A4 / M4A1-S / AUG', secondary: 'Secondary — USP-S / P2000 / Five-SeveN' },
 };
 
-function demoSlots(side, knifeBudget, glovesBudget) {
+function demoSlots(side, weaponsBudget, knifeBudget, glovesBudget) {
     const slots = side === 'T'
         ? { primary: getDemoSkins('AK-47').slice(0, 3), secondary: getDemoSkins('Glock-18') }
         : { primary: getDemoSkins('M4A4'), secondary: getDemoSkins('USP-S') };
     if (knifeBudget > 0) slots.knife = getDemoSkins('Karambit');
     if (glovesBudget > 0) slots.gloves = [];
+    for (const [slot, skins] of Object.entries(slots)) {
+        const limit = slot === 'knife' ? knifeBudget : weaponsBudget / 2;
+        slots[slot] = skins.filter(s => normalizeSkin(s).cents <= Math.round(limit * 100));
+    }
     return slots;
 }
 
@@ -523,15 +508,17 @@ async function buildLoadout() {
     const gloves = num('loadoutGloves');
     const results = $('loadoutResults');
 
-    if (weapons <= 0) return setMessage(results, 'Please enter a weapons budget.');
+    if (weapons <= 0 || !['loadoutWeapons', 'loadoutKnife', 'loadoutGloves'].every(id => $(id).checkValidity())) {
+        return setMessage(results, 'Enter a weapons budget above $0. Each budget must be between $0 and $10,000.');
+    }
     setLoading(results, 4);
 
-    const data = await tryApi(
+    const data = state.demoMode ? null : await tryApi(
         () => api.buildLoadout({ side: state.side, weapons_budget: weapons, knife_budget: knife, gloves_budget: gloves }),
         msg => setMessage(results, msg));
     if (data === undefined) return;
 
-    const slots = data === null ? demoSlots(state.side, knife, gloves) : data.slots;
+    const slots = data === null ? demoSlots(state.side, weapons, knife, gloves) : data.slots;
     const per = weapons / 2;
     const labels = SLOT_LABELS[state.side];
     const sections = [];
@@ -556,7 +543,13 @@ function init() {
 
     document.querySelectorAll('.topnav-link').forEach(l => l.addEventListener('click', () => showPage(l.dataset.page)));
     document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => showPage(b.dataset.goto)));
-    pauseTickerOffscreen();
+    document.querySelectorAll('[data-search]').forEach(button => button.addEventListener('click', () => {
+        $('weaponSelect').value = button.dataset.search;
+        clearFilters();
+        showPage('market');
+        scrollTo(0, 0);
+        searchSkins();
+    }));
     // The search bar lives in the top bar on every page, but its results are on
     // Market, so jump there first and let the loading cards show immediately.
     $('searchForm').addEventListener('submit', e => {
@@ -569,7 +562,7 @@ function init() {
     // On narrow screens the filters start collapsed above the results.
     if (matchMedia('(max-width: 900px)').matches) $('filters').open = false;
     $('applyBtn').addEventListener('click', searchSkins);
-    $('resetBtn').addEventListener('click', clearFilters);
+    $('resetBtn').addEventListener('click', () => { clearFilters(); searchSkins(); });
     $('viewGrid').addEventListener('click', () => setView('grid'));
     $('viewList').addEventListener('click', () => setView('list'));
     $('optimizeBtn').addEventListener('click', optimizeBudget);

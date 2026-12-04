@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { getDemoSkins } from '../../js/demo-data.js';
 import {
     getWear, getBaseName, isStatTrak, formatMoney, parsePriceText, normalizeSkin,
     filterSkins, sortSkins, discountPct, rarityColor, timeAgo, clampPct, WEAPON_GROUPS, apiBlockedByBrowser } from '../../js/lib.js';
@@ -69,11 +70,26 @@ const skins = [
     { name: 'AK-47 | Asiimov (Field-Tested)', cents: 3891, listings: 412 },
 ];
 
+test('demo search never substitutes a different weapon', () => {
+    assert.ok(getDemoSkins('AWP').every(s => s.name.startsWith('AWP')));
+    assert.ok(getDemoSkins('AWP').length > 0);
+    assert.deepEqual(getDemoSkins('M4A1-S'), []);
+});
+
 test('filterSkins by wear and stattrak', () => {
     assert.equal(filterSkins(skins).length, 3);
     assert.equal(filterSkins(skins, { wears: ['Field-Tested'] }).length, 2);
     assert.equal(filterSkins(skins, { wears: ['Field-Tested'], stattrakOnly: true }).length, 1);
     assert.equal(filterSkins(skins, { wears: ['Well-Worn'] }).length, 0);
+});
+
+test('filterSkins honors inclusive USD price limits in cents', () => {
+    assert.deepEqual(filterSkins(skins, { min: '8.72', max: '38.91' }).map(s => s.cents), [872, 3891]);
+    assert.equal(filterSkins(skins, { max: '0' }).length, 0);
+    assert.equal(filterSkins(skins, { min: '95' }).length, 1);
+    assert.equal(filterSkins(skins, { min: '100', max: '10' }).length, 0);
+    assert.equal(filterSkins(skins, { min: '10', wears: ['Factory New'] }).length, 0);
+    assert.equal(filterSkins(skins, { min: '', max: '' }).length, skins.length);
 });
 
 test('sortSkins sorts without mutating input', () => {

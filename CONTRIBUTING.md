@@ -60,7 +60,7 @@ Once a feature is complete and tested on `dev`:
 ## Testing
 
 - **C++ tests**: `ctest --test-dir build --output-on-failure`
-- **Frontend tests**: `node --test tests/frontend/`
+- **Frontend tests**: `node --test "tests/frontend/*.test.mjs"`
 - **Manual testing**: Run `scripts/dev.bat` to start both API and frontend locally
 
 ## Code Style

@@ -3,29 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#111111">
-    <title>SKINAPI CORP — CS2 Market</title>
+    <meta name="theme-color" content="#0b0e11">
+    <meta name="description" content="Discover CS2 skins, compare Steam and SkinsTrack prices, and plan your next loadout with SkinAPI.">
+    <title>SkinAPI — Find your next skin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/chaos.css">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="topbar">
         <div class="topbar-inner">
-            <div class="logo" id="siteLogo">
+            <button type="button" class="logo" data-goto="home" aria-label="SkinAPI home">
                 <svg class="logo-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
                     <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
                     <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
                 </svg>
-                <span class="logo-text">SkinAPI</span><span class="logo-corp">CORP</span>
-            </div>
+                <span class="logo-text">skin<span>api</span></span>
+            </button>
             <nav class="topnav" aria-label="Primary">
-                <button type="button" class="topnav-link active" data-page="home" aria-current="page">Home</button>
+                <button type="button" class="topnav-link active" data-page="home" aria-current="page">Discover</button>
                 <button type="button" class="topnav-link" data-page="market">Market</button>
                 <button type="button" class="topnav-link" data-page="budget">Budget</button>
                 <button type="button" class="topnav-link" data-page="loadout">Loadout</button>
@@ -41,75 +41,74 @@
         </div>
     </header>
 
-    <main id="main">
-        <!-- MARKET -->
+    <main id="main" tabindex="-1">
+        <noscript><p class="msg-error">JavaScript is required to search skins and use the loadout tools.</p></noscript>
         <section id="page-home" class="page active" aria-labelledby="homeTitle">
-            <div class="tape">
-                <div class="tape-label"><span>TRENDING<br>TAPE</span><small>past performance is a vibe</small></div>
-                <div class="ticker" id="trendTicker" role="region" aria-label="Trending skins">
-                    <ul class="ticker-track" id="trendTrack"></ul>
+            <div class="hero">
+                <div class="hero-copy">
+                    <p class="hero-kicker">The CS2 skin discovery toolkit</p>
+                    <h1 id="homeTitle">Good taste.<br>Better <span>loadouts.</span></h1>
+                    <p class="hero-description">Find your next skin, compare the prices, and build a loadout that fits your budget. All in one place.</p>
+                    <div class="hero-actions">
+                        <button type="button" class="btn-optimize" data-search="AK-47">Explore the market <span aria-hidden="true">↗</span></button>
+                        <button type="button" class="btn-secondary" data-goto="loadout">Build a loadout</button>
+                    </div>
+                    <p class="hero-note">No account. No trades. Just the information you need.</p>
+                </div>
+                <div id="featuredSkin" class="hero-feature" aria-live="polite">
+                    <p class="feature-empty">Finding your next favorite…</p>
                 </div>
             </div>
 
-            <div class="h-stage">
-                <h1 id="homeTitle" class="mega">The skins have <mark>already</mark> been notified</h1>
-
-                <aside class="win win-tracker" aria-label="Tracking">
-                    <div class="win-bar"><span class="win-title">TRACKING.DAT</span><span class="ctl" aria-hidden="true">_ X</span></div>
-                    <div class="win-body">
-                        <p class="tiny-label">Skins you didn't buy</p>
-                        <p class="big-num"><span id="chaosCounter">0</span></p>
-                        <p class="tiny">This number goes nowhere. It only climbs.</p>
-                    </div>
-                </aside>
-
-                <div class="win win-cta white">
-                    <div class="win-bar"><span class="win-title">OFFER (EXPIRES)</span><span class="ctl" aria-hidden="true">_ X</span></div>
-                    <div class="win-body">
-                        <p class="cta-copy">Own <b>everything</b>. Feel nothing. Our legal team says that counts as a lifestyle.</p>
-                        <div class="cta-row">
-                            <button type="button" id="checkoutTrapBtn" class="btn-optimize">BUY EVERY SKIN</button>
-                            <button type="button" class="btn-guilt" data-goto="market">No thanks, I enjoy overpaying</button>
-                        </div>
-                    </div>
+            <section class="browse-strip" aria-labelledby="browseTitle">
+                <h2 id="browseTitle">Start with your weapon</h2>
+                <div class="weapon-shortcuts">
+                    <button type="button" data-search="AK-47">AK-47</button>
+                    <button type="button" data-search="AWP">AWP</button>
+                    <button type="button" data-search="M4A4">M4A4</button>
+                    <button type="button" data-search="USP-S">USP-S</button>
+                    <button type="button" data-search="Desert Eagle">Desert Eagle</button>
+                    <button type="button" data-search="Karambit">Knives</button>
                 </div>
-            </div>
-
-            <section class="moving" id="whatsMoving" aria-labelledby="movingTitle" hidden>
-                <h2 id="movingTitle">WHAT'S MOVING</h2>
-                <ul class="moving-list" id="movingList"></ul>
             </section>
 
-            <div class="h-stage h-stage-2">
-                <div class="win win-count">
-                    <div class="win-bar"><span class="win-title">COUNTDOWN.EXE</span><span class="ctl" aria-hidden="true">_ X</span></div>
-                    <div class="win-body">
-                        <p class="tiny-label" id="chaosCountdownLabel">Until: The Event (details withheld)</p>
-                        <p class="big-num" role="timer" aria-live="off"><span id="chaosCountdown" aria-labelledby="chaosCountdownLabel">--:--:--:--</span></p>
-                        <p class="tiny">Format: days:hours:minutes:seconds. Purpose: none.</p>
-                    </div>
+            <section class="home-section" aria-labelledby="trendingTitle">
+                <div class="section-heading">
+                    <div><h2 id="trendingTitle">On the radar</h2><p>Popular picks, ranked by SkinsTrack liquidity.</p></div>
+                    <button type="button" class="text-button" data-search="AK-47">Browse market <span aria-hidden="true">↗</span></button>
                 </div>
+                <div id="trendingGrid" class="skin-grid" aria-live="polite"></div>
+            </section>
 
-                <div class="win win-about white">
-                    <div class="win-bar"><span class="win-title">ABOUT US.TXT</span><span class="ctl" aria-hidden="true">_ X</span></div>
-                    <div class="win-body">
-                        <h2>About SkinAPI Corp</h2>
-                        <p>SkinAPI Corp exists. You are reading this, therefore you are a stakeholder. Stakeholders do not leave.</p>
-                        <p>We monitor prices the way a lighthouse monitors boats: constantly, and with no intention of rescuing anyone. Every skin you have not bought has been noted, filed, and gently held against you.</p>
-                        <p><mark>Our mission:</mark> to be the last tab you close. Our vision: unclear, but well funded. Our values: available upon request, which we will decline.</p>
-                        <p>The Market, Budget, and Loadout tools are real and honest. The rest of this page is a bit. SkinAPI Corp is fictional.</p>
-                    </div>
-                </div>
+            <div class="tool-promos">
+                <section class="tool-promo">
+                    <span class="promo-index" aria-hidden="true">01 / BUDGET</span>
+                    <h2>Your budget.<br>More possibilities.</h2>
+                    <p>Find a combination of skins without going over your limit.</p>
+                    <button type="button" class="btn-secondary" data-goto="budget">Find my skins <span aria-hidden="true">↗</span></button>
+                </section>
+                <section class="tool-promo loadout-promo">
+                    <span class="promo-index" aria-hidden="true">02 / LOADOUT</span>
+                    <h2>A full setup.<br>Not just one skin.</h2>
+                    <p>Choose T or CT. Set your limits for weapons, knife, and gloves.</p>
+                    <button type="button" class="btn-secondary" data-goto="loadout">Plan my loadout <span aria-hidden="true">↗</span></button>
+                </section>
             </div>
 
-            <div class="home-section">
-                <h2><mark>Premium picks</mark></h2>
-                <p>Knives, gloves and top-tier skins over $100 that still sell fast. Real prices, fake enthusiasm.</p>
-                <div id="premiumGrid" class="skin-grid premium-grid" aria-live="polite"></div>
-            </div>
+            <section class="home-section" aria-labelledby="premiumTitle">
+                <div class="section-heading">
+                    <div><h2 id="premiumTitle">The top shelf</h2><p>High-liquidity picks from $100. A little less ordinary.</p></div>
+                    <span class="section-caption">Open a skin to see the details</span>
+                </div>
+                <div id="premiumGrid" class="skin-grid" aria-live="polite"></div>
+            </section>
         </section>
 
         <section id="page-market" class="page" aria-label="Market">
+            <div class="market-heading">
+                <h1>Find your next favorite.</h1>
+                <p>Choose a weapon above. Compare prices, narrow down the wear, and take a closer look.</p>
+            </div>
             <div class="layout">
                 <details class="sidebar" id="filters" open>
                     <summary class="sidebar-title">Filters</summary>
@@ -119,12 +118,12 @@
                             <div class="price-row" role="group" aria-labelledby="priceLabel">
                                 <div class="price-field">
                                     <span class="price-prefix">$</span>
-                                    <input type="number" id="minPrice" placeholder="Min" min="0" aria-label="Minimum price" />
+                                    <input type="number" id="minPrice" placeholder="Min" min="0" max="10000" step="0.01" aria-label="Minimum price" />
                                 </div>
                                 <span class="price-sep" aria-hidden="true">–</span>
                                 <div class="price-field">
                                     <span class="price-prefix">$</span>
-                                    <input type="number" id="maxPrice" placeholder="Max" min="0" aria-label="Maximum price" />
+                                    <input type="number" id="maxPrice" placeholder="Max" min="0" max="10000" step="0.01" aria-label="Maximum price" />
                                 </div>
                             </div>
                         </div>
@@ -177,7 +176,7 @@
                             </div>
                         </div>
                     </div>
-                    <div id="searchResults" class="skin-grid" aria-live="polite"></div>
+                    <div id="searchResults" class="skin-grid" aria-live="polite"><p class="msg-loading">Choose a weapon and select Search to explore its skins.</p></div>
                 </div>
             </div>
         </section>
@@ -194,7 +193,7 @@
                         <label for="budgetInput">Budget (USD)</label>
                         <div class="price-field">
                             <span class="price-prefix">$</span>
-                            <input type="number" id="budgetInput" placeholder="e.g. 100" min="0" />
+                            <input type="number" id="budgetInput" placeholder="e.g. 100" min="0" max="10000" step="0.01" />
                         </div>
                     </div>
                     <div class="budget-field budget-weapon">
@@ -239,7 +238,7 @@
                         <label for="loadoutWeapons">Weapons Budget</label>
                         <div class="price-field">
                             <span class="price-prefix">$</span>
-                            <input type="number" id="loadoutWeapons" placeholder="e.g. 100" min="0" />
+                            <input type="number" id="loadoutWeapons" placeholder="e.g. 100" min="0" max="10000" step="0.01" />
                         </div>
                         <span class="field-hint">Split between primary &amp; secondary</span>
                     </div>
@@ -247,7 +246,7 @@
                         <label for="loadoutKnife">Knife Budget <span class="optional-tag">Optional</span></label>
                         <div class="price-field">
                             <span class="price-prefix">$</span>
-                            <input type="number" id="loadoutKnife" placeholder="e.g. 50" min="0" />
+                            <input type="number" id="loadoutKnife" placeholder="e.g. 50" min="0" max="10000" step="0.01" />
                         </div>
                         <span class="field-hint">Leave empty to skip</span>
                     </div>
@@ -255,7 +254,7 @@
                         <label for="loadoutGloves">Gloves Budget <span class="optional-tag">Optional</span></label>
                         <div class="price-field">
                             <span class="price-prefix">$</span>
-                            <input type="number" id="loadoutGloves" placeholder="e.g. 30" min="0" />
+                            <input type="number" id="loadoutGloves" placeholder="e.g. 30" min="0" max="10000" step="0.01" />
                         </div>
                         <span class="field-hint">Leave empty to skip</span>
                     </div>
@@ -274,13 +273,13 @@
     </main>
 
     <footer class="legal">
-        <p><strong>SkinAPI Corp</strong> is a fictional company. It is not responsible for skins, feelings, regret, or the passage of time. By scrolling you agree to nothing, retroactively. Terms are void where prohibited and also where permitted. Satire applies to the Home page only: Market, Budget, and Loadout prices come from Steam Market listings and SkinsTrack and are shown as received.</p>
+        <div class="footer-brand"><strong>skin<span>api</span></strong><p>A better view of your next loadout.</p></div>
+        <p>Price discovery, not a trading platform. Prices are in USD and may change. Steam wallet and external-market prices are not directly interchangeable; fees and availability vary. Not affiliated with Valve or Steam.</p>
+        <a href="https://github.com/JakeeUp/cs-skin-api" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
     </footer>
 
     <dialog id="skinModal" class="modal" aria-labelledby="skinModalTitle"></dialog>
-    <div id="chaosLayer"></div>
 
     <script type="module" src="js/app.js"></script>
-    <script type="module" src="js/chaos.js"></script>
 </body>
 </html>
