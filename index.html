@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b0e11">
+    <meta name="theme-color" content="#222421">
     <meta name="description" content="Discover CS2 skins, compare Steam and SkinsTrack prices, and plan your next loadout with SkinAPI.">
-    <title>SkinAPI — Find your next skin</title>
+    <title>SkinAPI — The skin index</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -17,15 +17,13 @@
     <header class="topbar">
         <div class="topbar-inner">
             <button type="button" class="logo" data-goto="home" aria-label="SkinAPI home">
-                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <svg class="logo-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <path d="M2 11V2h9M21 2h9v9M30 21v9h-9M11 30H2v-9M10 22L22 10M10 10h12v12" stroke="currentColor" stroke-width="3"/>
                 </svg>
-                <span class="logo-text">skin<span>api</span></span>
+                <span class="logo-text">SKIN<span>/</span>API</span>
             </button>
             <nav class="topnav" aria-label="Primary">
-                <button type="button" class="topnav-link active" data-page="home" aria-current="page">Discover</button>
+                <button type="button" class="topnav-link active" data-page="home" aria-current="page">Index</button>
                 <button type="button" class="topnav-link" data-page="market">Market</button>
                 <button type="button" class="topnav-link" data-page="budget">Budget</button>
                 <button type="button" class="topnav-link" data-page="loadout">Loadout</button>
@@ -44,60 +42,54 @@
     <main id="main" tabindex="-1">
         <noscript><p class="msg-error">JavaScript is required to search skins and use the loadout tools.</p></noscript>
         <section id="page-home" class="page active" aria-labelledby="homeTitle">
-            <div class="hero">
-                <div class="hero-copy">
-                    <p class="hero-kicker">The CS2 skin discovery toolkit</p>
-                    <h1 id="homeTitle">Good taste.<br>Better <span>loadouts.</span></h1>
-                    <p class="hero-description">Find your next skin, compare the prices, and build a loadout that fits your budget. All in one place.</p>
-                    <div class="hero-actions">
-                        <button type="button" class="btn-optimize" data-search="AK-47">Explore the market <span aria-hidden="true">↗</span></button>
-                        <button type="button" class="btn-secondary" data-goto="loadout">Build a loadout</button>
-                    </div>
-                    <p class="hero-note">No account. No trades. Just the information you need.</p>
-                </div>
+            <div class="index-masthead">
+                <div><p class="index-label">Counter-Strike 2 / Equipment catalog</p><h1 id="homeTitle">The skin index<span>.</span></h1></div>
+                <p class="index-description">Compare the price.<br>Find the finish. Make it yours.</p>
+                <button type="button" class="btn-optimize" data-search="AK-47">Explore the market <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="index-workbench">
                 <div id="featuredSkin" class="hero-feature" aria-live="polite">
-                    <p class="feature-empty">Finding your next favorite…</p>
+                    <p class="feature-empty">Loading the featured skin…</p>
                 </div>
+                <aside class="field-tools" aria-labelledby="toolsTitle">
+                    <div class="tools-heading"><h2 id="toolsTitle">The workbench</h2><span aria-hidden="true">↗</span></div>
+                    <button type="button" class="field-tool" data-goto="budget">
+                        <span class="tool-number" aria-hidden="true">01</span>
+                        <span><strong>Spend smarter.</strong><small>One weapon. A budget. Your options.</small></span>
+                        <span class="tool-arrow" aria-hidden="true">↗</span>
+                    </button>
+                    <button type="button" class="field-tool" data-goto="loadout">
+                        <span class="tool-number" aria-hidden="true">02</span>
+                        <span><strong>Build your loadout.</strong><small>Primary, secondary, knife, gloves.</small></span>
+                        <span class="tool-arrow" aria-hidden="true">↗</span>
+                    </button>
+                    <p class="tools-note">Research here. Buy at the source.<br>No account or deposit required.</p>
+                </aside>
             </div>
 
             <section class="browse-strip" aria-labelledby="browseTitle">
-                <h2 id="browseTitle">Start with your weapon</h2>
+                <h2 id="browseTitle">Choose your weapon</h2>
                 <div class="weapon-shortcuts">
                     <button type="button" data-search="AK-47">AK-47</button>
                     <button type="button" data-search="AWP">AWP</button>
                     <button type="button" data-search="M4A4">M4A4</button>
                     <button type="button" data-search="USP-S">USP-S</button>
                     <button type="button" data-search="Desert Eagle">Desert Eagle</button>
-                    <button type="button" data-search="Karambit">Knives</button>
+                    <button type="button" data-search="Karambit">Karambit</button>
                 </div>
             </section>
 
             <section class="home-section" aria-labelledby="trendingTitle">
                 <div class="section-heading">
-                    <div><h2 id="trendingTitle">On the radar</h2><p>Popular picks, ranked by SkinsTrack liquidity.</p></div>
+                    <div><h2 id="trendingTitle">Market watch</h2><p>The liquid end of the catalog. Ranked by SkinsTrack liquidity.</p></div>
                     <button type="button" class="text-button" data-search="AK-47">Browse market <span aria-hidden="true">↗</span></button>
                 </div>
                 <div id="trendingGrid" class="skin-grid" aria-live="polite"></div>
             </section>
 
-            <div class="tool-promos">
-                <section class="tool-promo">
-                    <span class="promo-index" aria-hidden="true">01 / BUDGET</span>
-                    <h2>Your budget.<br>More possibilities.</h2>
-                    <p>Find a combination of skins without going over your limit.</p>
-                    <button type="button" class="btn-secondary" data-goto="budget">Find my skins <span aria-hidden="true">↗</span></button>
-                </section>
-                <section class="tool-promo loadout-promo">
-                    <span class="promo-index" aria-hidden="true">02 / LOADOUT</span>
-                    <h2>A full setup.<br>Not just one skin.</h2>
-                    <p>Choose T or CT. Set your limits for weapons, knife, and gloves.</p>
-                    <button type="button" class="btn-secondary" data-goto="loadout">Plan my loadout <span aria-hidden="true">↗</span></button>
-                </section>
-            </div>
-
             <section class="home-section" aria-labelledby="premiumTitle">
                 <div class="section-heading">
-                    <div><h2 id="premiumTitle">The top shelf</h2><p>High-liquidity picks from $100. A little less ordinary.</p></div>
+                    <div><h2 id="premiumTitle">Collector’s shelf</h2><p>Knives and premium finishes. Starting at $100.</p></div>
                     <span class="section-caption">Open a skin to see the details</span>
                 </div>
                 <div id="premiumGrid" class="skin-grid" aria-live="polite"></div>
@@ -106,8 +98,8 @@
 
         <section id="page-market" class="page" aria-label="Market">
             <div class="market-heading">
-                <h1>Find your next favorite.</h1>
-                <p>Choose a weapon above. Compare prices, narrow down the wear, and take a closer look.</p>
+                <p class="index-label">Catalog / Market search</p><h1>The market.</h1>
+                <p>Choose a weapon above. Filter the exterior, compare the sources, inspect the details.</p>
             </div>
             <div class="layout">
                 <details class="sidebar" id="filters" open>
@@ -185,7 +177,7 @@
         <section id="page-budget" class="page" aria-label="Budget optimizer">
             <div class="budget-wrap">
                 <div class="budget-header">
-                    <h1>Budget Optimizer</h1>
+                    <p class="index-label">Workbench / 01</p><h1>Make it fit.</h1>
                     <p>Enter your budget and a weapon — we'll find the combination of skins that gets closest to your budget without going over.</p>
                 </div>
                 <div class="budget-form">
@@ -218,7 +210,7 @@
         <section id="page-loadout" class="page" aria-label="Loadout builder">
             <div class="budget-wrap">
                 <div class="budget-header">
-                    <h1>Loadout Builder</h1>
+                    <p class="index-label">Workbench / 02</p><h1>Your side. Your setup.</h1>
                     <p>Pick your side, set a budget for weapons, and optionally allocate separate budgets for a knife and gloves. We'll find the best options for each slot.</p>
                 </div>
 
@@ -273,7 +265,7 @@
     </main>
 
     <footer class="legal">
-        <div class="footer-brand"><strong>skin<span>api</span></strong><p>A better view of your next loadout.</p></div>
+        <div class="footer-brand"><strong>SKIN<span>/</span>API</strong><p>An independent CS2 equipment index.</p></div>
         <p>Price discovery, not a trading platform. Prices are in USD and may change. Steam wallet and external-market prices are not directly interchangeable; fees and availability vary. Not affiliated with Valve or Steam.</p>
         <a href="https://github.com/JakeeUp/cs-skin-api" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
     </footer>

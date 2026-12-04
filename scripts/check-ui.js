@@ -14,6 +14,8 @@ async (page) => {
         await page.locator('#featuredSkin button').waitFor();
         check(await page.locator('#demoBanner').isVisible(), 'Missing sample-price disclosure');
         check(await page.locator('#trendingGrid .skin-card').count() === 8, 'Trending cards missing');
+        check(await page.locator('.field-tools').isVisible(), 'Catalog workbench missing');
+        check(await page.locator('#trendingGrid .skin-finish').first().innerText() === 'Redline', 'Weapon and finish hierarchy broken');
         check(await page.locator('#chaosLayer').count() === 0, 'Legacy popups remain');
         await page.locator('#featuredSkin button').click();
         check(await page.locator('#skinModal').isVisible(), 'Featured card does not open');
