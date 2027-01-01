@@ -7,7 +7,6 @@
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-blue?logo=cplusplus)
 ![CMake](https://img.shields.io/badge/build-CMake-064F8C?logo=cmake)
 ![Steam API](https://img.shields.io/badge/data-Steam%20Market-171a21?logo=steam)
-![License](https://img.shields.io/badge/license-MIT-green)
 [![CI](https://github.com/JakeeUp/cs-skin-api/actions/workflows/ci.yml/badge.svg)](https://github.com/JakeeUp/cs-skin-api/actions/workflows/ci.yml)
 
 [Interactive Preview](https://jakeeup.github.io/cs-skin-api/) · [Getting Started](#getting-started) · [API Reference](#api-reference)
@@ -20,7 +19,7 @@
 
 SkinAPI is a C++17 REST API for CS2 skin prices. It pulls live data from the Steam Community Market and [SkinsTrack](https://skinstrack.com), then serves it back as JSON. You can look up trending skins, search, compare prices, spend a budget, or build a full loadout.
 
-The frontend is an equipment catalog rather than a promotional landing page: warm paper surfaces, graphite chrome, signal-orange actions, a custom sight-mark wordmark, and compact cards that separate weapon, finish, exterior, and price. Market search, price comparisons, budget optimization, and loadout planning share the same responsive system.
+**How the cache works:** a background thread refreshes the SkinsTrack price list at most once every 24 hours by default. It writes a temp file and renames it, so a crash halfway through leaves the old file in place. Steam searches are live.
 
 **The hosted preview uses sample prices, not live quotes.** Run the C++ backend for current Steam results and cached SkinsTrack data. SkinAPI does not execute trades or hold user funds. Steam wallet prices and external-market prices are not directly interchangeable; check fees and availability at the source.
 
@@ -45,7 +44,7 @@ Every card puts the Steam price next to the SkinsTrack price, with a liquidity m
 ![Detail view comparing Steam and SkinsTrack prices](assets/screenshots/detail.png)
 
 ### Budget Optimizer
-Give it a dollar amount and a weapon. It grabs the skins on offer and runs a **0/1 knapsack** to find the mix that gets you the most value without going over. Budgets up to $500 use dynamic programming. Anything bigger falls back to a greedy pass, which is close enough and a lot faster.
+Give it a dollar amount and a weapon. It grabs the skins on offer and runs a **0/1 knapsack** to use as much of your budget as possible without going over. Each skin's value is its price. Budgets up to $500 use dynamic programming. Anything bigger falls back to a greedy pass, which is close enough and a lot faster.
 
 ![Budget optimizer with a $100 AK-47 budget](assets/screenshots/budget.png)
 
@@ -255,7 +254,7 @@ Price overview for one skin.
 
 ### `POST /budget/optimize`
 
-Picks the best set of skins that fits your budget, using a 0/1 knapsack.
+Picks the set of skins that uses as much of your budget as possible, with a 0/1 knapsack.
 
 **Status Codes**:
 - 200 (OK)
@@ -360,11 +359,11 @@ Shows whether the cached SkinsTrack price list is loaded and how old it is.
 
 ```json
 {
-  "status": "fresh",
-  "cache_file": "data/skinstrack-items.json",
-  "item_count": 5432,
-  "last_updated": "2025-02-15T10:30:00Z",
-  "next_refresh": "2025-02-16T10:30:00Z"
+  "configured": true,
+  "items": 5432,
+  "refresh_hours": 24,
+  "fetched_at": "2026-02-15T10:30:00Z",
+  "last_error": null
 }
 ```
 </details>
@@ -435,6 +434,7 @@ cs-skin-api/
 │   ├── config.cpp / .hpp     # .env parsing and configuration
 │   ├── http_client.cpp / .hpp    # libcurl wrapper for API requests
 │   ├── steam_market.cpp / .hpp   # Steam Community Market scraper
+│   ├── skinstrack.cpp / .hpp     # SkinsTrack price cache and refresh thread
 │   ├── optimizer.cpp / .hpp  # 0/1 knapsack algorithm
 │   ├── skin.hpp              # Skin data structure
 │   └── validation.cpp / .hpp # Input validation and sanitization
@@ -446,7 +446,7 @@ cs-skin-api/
 │   ├── app.js                # Client-side logic and API calls
 │   └── demo-data.js          # Sample data for GitHub Pages demo
 ├── css/
-│   └── style.css             # Dark theme styling
+│   └── style.css             # Styles
 ├── index.html                # Frontend UI
 ├── CMakeLists.txt            # Build configuration
 ├── .env.example              # Configuration template
